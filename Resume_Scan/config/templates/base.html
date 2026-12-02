@@ -1,0 +1,230 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="ie=edge">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}ResumeScan AI — Zero-Retention Enterprise Screening{% endblock %}</title>
+
+  <!-- Google Fonts: Outfit (headings) + Inter (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Core Design System CSS -->
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+  <link rel="stylesheet" href="{% static 'css/components.css' %}">
+
+  {% block extra_css %}{% endblock %}
+</head>
+<body data-theme="light">
+  <div class="app-wrapper">
+    <!-- Mobile Backdrop -->
+    <div class="sidebar-backdrop"></div>
+
+    <!-- App Sidebar -->
+    <aside class="app-sidebar">
+      <a href="/dashboard/" class="sidebar-brand">
+        <div class="brand-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+        </div>
+        <div class="brand-title">ResumeScan<span>AI</span></div>
+      </a>
+
+      <nav class="sidebar-nav">
+        <div class="sidebar-heading">Core Screening</div>
+        <a href="/dashboard/" class="nav-item {% if request.path == '/dashboard/' or request.path == '/' %}active{% endif %}">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7"></rect>
+              <rect x="14" y="3" width="7" height="7"></rect>
+              <rect x="14" y="14" width="7" height="7"></rect>
+              <rect x="3" y="14" width="7" height="7"></rect>
+            </svg>
+          </span>
+          <span>Dashboard</span>
+        </a>
+
+        <a href="/batches/new/" class="nav-item {% if '/batches/new/' in request.path or '/batch/new/' in request.path %}active{% endif %}">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </span>
+          <span>New Scan</span>
+          <span class="nav-badge" style="background: var(--color-primary-light); color: var(--color-primary);">AI</span>
+        </a>
+
+        <a href="/batches/" class="nav-item {% if request.path == '/batches/' or '/batches/history/' in request.path %}active{% endif %}">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+          </span>
+          <span>Batch History</span>
+        </a>
+
+        <div class="sidebar-heading" style="margin-top: var(--space-4);">Analytics & Management</div>
+
+        <a href="/dashboard/team/" class="nav-item {% if '/team/' in request.path %}active{% endif %}">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+          </span>
+          <span>Team</span>
+        </a>
+
+        <a href="{% url 'reports' %}" class="nav-item {% if '/reports/' in request.path %}active{% endif %}">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <line x1="12" y1="18" x2="12" y2="12"></line>
+              <line x1="9" y1="15" x2="15" y2="15"></line>
+            </svg>
+          </span>
+          <span>Reports</span>
+        </a>
+
+        <a href="/billing/" class="nav-item {% if '/billing/' in request.path %}active{% endif %}">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+              <line x1="2" y1="10" x2="22" y2="10"></line>
+            </svg>
+          </span>
+          <span>Billing</span>
+        </a>
+
+        <a href="/settings/" class="nav-item {% if '/settings/' in request.path %}active{% endif %}">
+          <span class="nav-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </span>
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <!-- Sidebar Quota Meter -->
+      <div class="sidebar-footer">
+        <div class="sidebar-quota-box">
+          <div class="d-flex justify-between align-center mb-1">
+            <span class="text-xs font-semibold text-muted">Monthly Quota</span>
+            <span class="text-xs font-bold text-primary">
+              {{ request.tenant.resumes_scanned_this_month|default:client.resumes_scanned_this_month|default:0 }} / {{ request.tenant.plan.resumes_per_month_limit|default:client.plan.resumes_per_month_limit|default:200 }}
+            </span>
+          </div>
+          <div class="progress mb-2">
+            <div class="progress-bar" style="width: {% if client.plan.resumes_per_month_limit %}{% widthratio client.resumes_scanned_this_month client.plan.resumes_per_month_limit 100 %}{% elif request.tenant.plan.resumes_per_month_limit %}{% widthratio request.tenant.resumes_scanned_this_month request.tenant.plan.resumes_per_month_limit 100 %}{% else %}15{% endif %}%;"></div>
+          </div>
+          <div class="d-flex justify-between align-center">
+            <span class="badge badge-neutral text-xs" style="padding: 2px 6px;">
+              {{ request.tenant.plan.name|default:client.plan.name|default:'Starter' }}
+            </span>
+            <a href="/billing/" class="text-xs font-semibold" style="color: var(--color-primary);">Upgrade</a>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Container -->
+    <div class="app-main">
+      <!-- Sticky Top Navbar -->
+      <header class="app-header">
+        <div class="header-left">
+          <button type="button" class="sidebar-toggle-btn" aria-label="Toggle Navigation Menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          
+          <div class="header-title-wrapper">
+            <h1 class="header-page-title">{% block page_title %}Dashboard{% endblock %}</h1>
+            <div class="header-company-badge">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+              </svg>
+              <span>{{ request.tenant.company_name|default:client.company_name|default:request.user.client.company_name|default:'Enterprise Workspace' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <!-- Theme Toggle Button -->
+          <button type="button" class="theme-toggle-btn" title="Toggle Theme" aria-label="Toggle Theme">
+            <span class="theme-toggle-icon" style="font-size: 1.15rem;">&#9790;</span>
+          </button>
+
+          <!-- User Profile & Logout -->
+          <div class="d-flex align-center gap-3">
+            <div class="user-profile-menu">
+              <div class="user-avatar">
+                {{ request.user.name|default:request.user.email|slice:":1"|upper|default:'R' }}
+              </div>
+              <div class="user-info">
+                <span class="user-name">{{ request.user.name|default:request.user.email|default:'Recruiter' }}</span>
+                <span class="user-role">{{ request.user.role|default:'Recruiter'|capfirst }}</span>
+              </div>
+            </div>
+
+            <a href="/logout/" class="btn btn-outline btn-sm" title="Log Out" style="padding: 0.4rem 0.75rem;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+              </svg>
+              <span class="d-none d-md-inline">Logout</span>
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Body Content -->
+      <main class="content-body">
+        {% include 'components/messages.html' %}
+        {% block content %}{% endblock %}
+      </main>
+
+      <!-- App Footer -->
+      <footer class="app-footer">
+        <div>
+          <span>&copy; {% now "Y" %} ResumeScan AI. All rights reserved.</span>
+        </div>
+        <div class="d-flex align-center gap-4">
+          <span class="badge badge-success text-xs">
+            <span class="badge-dot"></span>
+            Zero-Retention Invariant Active
+          </span>
+          <a href="/settings/" class="text-muted">Privacy & Retention Policy</a>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Global Toast Notification Container -->
+  <div class="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="{% static 'js/main.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

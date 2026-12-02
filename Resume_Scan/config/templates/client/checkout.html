@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Upgrade to {{ plan.name }} — ResumeScan AI{% endblock %}
+{% block page_title %}Complete Plan Upgrade{% endblock %}
+
+{% block content %}
+<div class="checkout-page" style="max-width: 680px; margin: 0 auto;">
+  <div class="card mb-6">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Order Summary</h3>
+        <p class="text-xs text-muted mb-0">Confirm your subscription plan upgrade</p>
+      </div>
+      <span class="badge badge-primary">{{ plan.name }} Tier</span>
+    </div>
+    <div class="card-body">
+      <div class="d-flex justify-between align-center py-3 border-b">
+        <div>
+          <h4 class="text-base font-bold mb-1">{{ plan.name }} Plan Subscription</h4>
+          <p class="text-xs text-muted mb-0">{{ plan.resumes_per_month_limit }} resumes per month · 100 resumes per batch</p>
+        </div>
+        <div class="text-right">
+          <span class="text-2xl font-bold text-primary">₹{{ plan.price_inr|floatformat:0 }}</span>
+          <span class="text-xs text-muted">/ month</span>
+        </div>
+      </div>
+
+      <div class="d-flex justify-between align-center py-3 border-b">
+        <span class="text-sm text-secondary">Billing Entity</span>
+        <span class="text-sm font-semibold">{{ tenant.company_name }}</span>
+      </div>
+
+      <div class="d-flex justify-between align-center py-3 border-b">
+        <span class="text-sm text-secondary">Billing Frequency</span>
+        <span class="text-sm font-semibold">Monthly Auto-Renewal (30 Days)</span>
+      </div>
+
+      <div class="d-flex justify-between align-center py-3">
+        <span class="text-base font-bold">Total Due Today</span>
+        <span class="text-2xl font-bold text-success">₹{{ plan.price_inr|floatformat:0 }}</span>
+      </div>
+
+      <div class="alert alert-info mt-4 mb-4">
+        <strong>Instant Activation:</strong> Upgrades take effect immediately upon confirmation. Your monthly quota will be replenished to {{ plan.resumes_per_month_limit }} resumes.
+      </div>
+
+      <form method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="confirm_upgrade" value="1">
+        <div class="d-flex justify-between align-center gap-3 mt-6">
+          <a href="/billing/" class="btn btn-outline">Back to Plans</a>
+          <button type="submit" class="btn btn-primary btn-lg">
+            Confirm & Activate {{ plan.name }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends 'admin_portal/base.html' %}
+{% load static %}
+
+{% block title %}Feature Flags & Global Settings — Platform Control{% endblock %}
+{% block page_title %}Feature Flags & Global Settings{% endblock %}
+
+{% block content %}
+<div class="admin-settings-page">
+  <div class="card mb-8" style="background: linear-gradient(135deg, #0f172a, #1e1b4b); border-color: #312e81;">
+    <div class="card-body">
+      <div class="d-flex align-center gap-2 mb-2">
+        <span class="admin-portal-badge">Shopify-Style Dynamic Configuration</span>
+      </div>
+      <h2 class="text-2xl font-bold mb-1" style="color: #f8fafc;">Platform System Switches</h2>
+      <p class="text-secondary text-sm mb-0">
+        Control platform-wide runtime parameters, screening guardrails, and operational modes instantly without downtime.
+      </p>
+    </div>
+  </div>
+
+  <div class="card" style="background: #0f172a; border-color: #1e293b; max-width: 800px;">
+    <div class="card-header" style="border-color: #1e293b;">
+      <h3 class="card-title" style="color: #f8fafc;">Global Feature Toggles</h3>
+    </div>
+    <div class="card-body">
+      <form method="POST">
+        {% csrf_token %}
+        
+        <!-- Toggle 1: Auto Rejections -->
+        <div class="d-flex justify-between align-center p-4 mb-4" style="background: #1e293b; border-radius: var(--radius-md); border: 1px solid #334155;">
+          <div>
+            <h4 class="text-sm font-bold mb-1" style="color: #f8fafc;">Allow Auto-Rejection Dispatch</h4>
+            <p class="text-xs text-muted mb-0">
+              When disabled, recruiters must manually trigger and verify every rejection dispatch.
+            </p>
+          </div>
+          <div>
+            <input type="checkbox" name="enable_auto_rejections" id="enable_auto_rejections" {% if enable_auto_rejections %}checked{% endif %} style="width: 20px; height: 20px; cursor: pointer;">
+          </div>
+        </div>
+
+        <!-- Toggle 2: PDF Reports -->
+        <div class="d-flex justify-between align-center p-4 mb-4" style="background: #1e293b; border-radius: var(--radius-md); border: 1px solid #334155;">
+          <div>
+            <h4 class="text-sm font-bold mb-1" style="color: #f8fafc;">Enable PDF Report Downloads</h4>
+            <p class="text-xs text-muted mb-0">
+              Allows recruiters to download in-memory formatted ReportLab PDF dossiers.
+            </p>
+          </div>
+          <div>
+            <input type="checkbox" name="enable_pdf_reports" id="enable_pdf_reports" {% if enable_pdf_reports %}checked{% endif %} style="width: 20px; height: 20px; cursor: pointer;">
+          </div>
+        </div>
+
+        <!-- Toggle 3: Maintenance Mode -->
+        <div class="d-flex justify-between align-center p-4 mb-4" style="background: #1e293b; border-radius: var(--radius-md); border: 1px solid #334155;">
+          <div>
+            <h4 class="text-sm font-bold mb-1" style="color: #f8fafc;">Platform Maintenance Mode</h4>
+            <p class="text-xs text-muted mb-0">
+              Locks all new resume scans platform-wide while keeping recruiter dashboards read-only.
+            </p>
+          </div>
+          <div>
+            <input type="checkbox" name="maintenance_mode" id="maintenance_mode" {% if maintenance_mode %}checked{% endif %} style="width: 20px; height: 20px; cursor: pointer;">
+          </div>
+        </div>
+
+        <!-- Setting 4: Max Batch Size -->
+        <div class="p-4 mb-6" style="background: #1e293b; border-radius: var(--radius-md); border: 1px solid #334155;">
+          <label for="max_batch_size" class="form-label" style="color: #f8fafc; font-weight: 600;">Maximum Resumes per Upload Batch</label>
+          <p class="text-xs text-muted mb-2">Hard limit enforced on multipart file upload ingestion (Default: 100).</p>
+          <input type="number" name="max_batch_size" id="max_batch_size" class="form-control" style="background: #0f172a; border-color: #334155; color: #f8fafc; max-width: 200px;" value="{{ max_batch_size|default:100 }}" min="1" max="500">
+        </div>
+
+        <div class="d-flex justify-end gap-3">
+          <button type="submit" class="btn btn-primary" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; font-weight: 700; border: none; padding: 10px 24px;">
+            Save Feature Configuration
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

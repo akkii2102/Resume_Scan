@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Team Management — ResumeScan AI{% endblock %}
+{% block page_title %}Team Management{% endblock %}
+
+{% block content %}
+<div class="team-page">
+
+  <!-- Header -->
+  <div class="d-flex justify-between align-center mb-6 flex-wrap gap-4">
+    <div>
+      <h2 class="text-2xl font-bold mb-1">Your Recruitment Team</h2>
+      <p class="text-secondary text-sm mb-0">Manage recruiters who have access to <strong>{{ client.company_name }}</strong></p>
+    </div>
+    <button type="button" class="btn btn-primary" onclick="window.openModal('inviteModal')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      Invite Team Member
+    </button>
+  </div>
+
+  <!-- Team Stats -->
+  <div class="d-grid grid-3 gap-6 mb-8">
+    <div class="stat-card">
+      <div class="stat-content">
+        <span class="stat-label">Total Members</span>
+        <span class="stat-value">{{ total_members|default:0 }}</span>
+        <span class="stat-subtext text-muted">Active workspace users</span>
+      </div>
+      <div class="stat-icon stat-icon-primary">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-content">
+        <span class="stat-label">Company Plan</span>
+        <span class="stat-value" style="font-size:var(--text-xl);">{{ client.plan.name|default:"Starter" }}</span>
+        <span class="stat-subtext text-primary font-medium">
+          {{ client.plan.resumes_per_month_limit|default:200 }} resumes / month
+        </span>
+      </div>
+      <div class="stat-icon stat-icon-success">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-content">
+        <span class="stat-label">Account Status</span>
+        <span class="stat-value" style="font-size:var(--text-xl);">{{ client.status|capfirst }}</span>
+        <span class="stat-subtext {% if client.status == 'active' %}text-success{% else %}text-danger{% endif %} font-medium">
+          {% if client.status == 'active' %}Workspace is active{% else %}Restricted access{% endif %}
+        </span>
+      </div>
+      <div class="stat-icon {% if client.status == 'active' %}stat-icon-success{% else %}stat-icon-danger{% endif %}">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Team Members Table -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Active Team Members</h3>
+        <p class="text-xs text-muted mt-1 mb-0">All users who can create screening batches for {{ client.company_name }}</p>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Role</th>
+            <th>Email</th>
+            <th>Joined</th>
+            <th>Last Login</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if team_members %}
+            {% for member in team_members %}
+            <tr>
+              <td>
+                <div class="d-flex align-center gap-3">
+                  <div class="user-avatar" style="width:36px;height:36px;font-size:var(--text-sm);flex-shrink:0;">
+                    {{ member.first_name|slice:":1"|upper|default:member.email|slice:":1"|upper }}
+                  </div>
+                  <div>
+                    <div class="font-semibold">{{ member.get_full_name|default:"(unnamed)" }}</div>
+                    {% if member.id == request.user.id %}
+                    <span class="badge badge-primary" style="font-size:10px;">You</span>
+                    {% endif %}
+                  </div>
+                </div>
+              </td>
+              <td>
+                {% if member.role == 'owner' %}
+                  <span class="badge badge-primary">Owner</span>
+                {% else %}
+                  <span class="badge badge-neutral">Recruiter</span>
+                {% endif %}
+              </td>
+              <td class="text-secondary text-sm">{{ member.email }}</td>
+              <td class="text-muted text-xs">{{ member.date_joined|date:"M d, Y" }}</td>
+              <td class="text-muted text-xs">
+                {% if member.last_login %}{{ member.last_login|timesince }} ago{% else %}Never{% endif %}
+              </td>
+              <td>
+                {% if member.is_active %}
+                  <span class="badge badge-success"><span class="badge-dot"></span>Active</span>
+                {% else %}
+                  <span class="badge badge-danger">Inactive</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="6">
+                <div class="empty-state">
+                  <div class="empty-state-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+                  </div>
+                  <p class="empty-state-title">No team members yet</p>
+                  <p class="empty-state-desc">Invite recruiters to collaborate on candidate screening.</p>
+                </div>
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- Invite Member Modal -->
+<div class="modal" id="inviteModal">
+  <div class="modal-backdrop"></div>
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h3 class="modal-title">Invite Team Member</h3>
+      <button type="button" class="modal-close" data-modal-close>&times;</button>
+    </div>
+    <form method="POST" action="/dashboard/team/">
+      {% csrf_token %}
+      <div class="modal-body">
+        <div class="d-grid grid-2 gap-4 mb-4">
+          <div class="form-group mb-0">
+            <label class="form-label">First Name</label>
+            <input type="text" name="first_name" class="form-control" placeholder="Jane">
+          </div>
+          <div class="form-group mb-0">
+            <label class="form-label">Last Name</label>
+            <input type="text" name="last_name" class="form-control" placeholder="Smith">
+          </div>
+        </div>
+        <div class="form-group mb-4">
+          <label class="form-label">Work Email <span class="text-danger">*</span></label>
+          <input type="email" name="email" class="form-control" placeholder="recruiter@yourcompany.com" required>
+        </div>
+        <div class="form-group mb-4">
+          <label class="form-label">Role</label>
+          <select name="role" class="form-control">
+            <option value="recruiter">Recruiter</option>
+            <option value="owner">Owner</option>
+          </select>
+        </div>
+        <div class="form-group mb-0">
+          <label class="form-label">Temporary Password <span class="text-danger">*</span></label>
+          <input type="password" name="password" class="form-control" placeholder="Min. 8 characters" minlength="8" required>
+          <small class="text-xs text-muted mt-1 d-block">The user can change their password after logging in.</small>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-modal-close>Cancel</button>
+        <button type="submit" class="btn btn-primary">Send Invitation</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

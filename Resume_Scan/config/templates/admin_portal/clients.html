@@ -1,0 +1,194 @@
+{% extends 'admin_portal/base.html' %}
+{% load static %}
+
+{% block title %}Client Accounts — Platform Control{% endblock %}
+{% block page_title %}Client Account Manager{% endblock %}
+
+{% block content %}
+<div class="clients-manager-page">
+  <!-- Header Bar -->
+  <div class="d-flex justify-between align-center mb-6 flex-wrap gap-4">
+    <div>
+      <h2 class="text-3xl font-bold mb-1" style="color: #f8fafc;">Tenant Client Accounts</h2>
+      <p class="text-secondary text-sm mb-0">
+        Review client subscriptions, monitor monthly quotas, and enforce account suspension boundaries.
+      </p>
+    </div>
+    <div class="d-flex align-center gap-3">
+      <!-- Search input -->
+      <div style="min-width: 260px;">
+        <input 
+          type="text" 
+          id="clientSearchInput" 
+          class="form-control" 
+          placeholder="Filter by company or plan..." 
+          style="background: #1e293b; border-color: #334155; color: #f8fafc;"
+        >
+      </div>
+    </div>
+  </div>
+
+  <!-- Privacy Guardrail Banner -->
+  <div class="alert alert-info mb-6" style="background: rgba(14, 165, 233, 0.1); border-color: rgba(14, 165, 233, 0.3); color: #7dd3fc;">
+    <div class="font-semibold mb-1">Strict Multi-Tenant Privacy Law</div>
+    <div class="text-xs">
+      Super Admins can monitor operational quotas and account status, but cannot inspect candidate resumes or extracted PII. All raw candidate documents are permanently purged immediately upon AI scoring.
+    </div>
+  </div>
+
+  <!-- Clients Table Card -->
+  <div class="card" style="background: #0f172a; border-color: #1e293b;">
+    <div class="table-responsive">
+      <table class="table" id="clientsTable" style="color: #e2e8f0;">
+        <thead>
+          <tr style="border-bottom-color: #1e293b;">
+            <th style="background: #111827; color: #94a3b8; width: 25%;">Company / Organization</th>
+            <th style="background: #111827; color: #94a3b8; width: 15%;">Active Plan</th>
+            <th style="background: #111827; color: #94a3b8; width: 25%;">Resumes Quota (This Month)</th>
+            <th style="background: #111827; color: #94a3b8; width: 12%;">Status</th>
+            <th style="background: #111827; color: #94a3b8; width: 13%;">Joined Date</th>
+            <th style="background: #111827; color: #94a3b8; width: 10%; text-align: right;">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for client in clients %}
+            <tr class="client-row" style="border-bottom-color: #1e293b;">
+              <td>
+                <div class="d-flex flex-column">
+                  <span class="font-bold text-base" style="color: #f8fafc;">{{ client.company_name }}</span>
+                  <span class="text-xs text-muted font-mono">UUID: {{ client.id }}</span>
+                </div>
+              </td>
+              <td>
+                <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24;">
+                  {{ client.plan.name|default:'Growth Tier' }}
+                </span>
+                <span class="text-xs text-muted d-block mt-1">₹{{ client.plan.price_inr }}/mo</span>
+              </td>
+              <td>
+                <div class="d-flex justify-between text-xs mb-1">
+                  <span class="font-bold" style="color: #f8fafc;">{{ client.resumes_scanned_this_month|default:0 }}</span>
+                  <span class="text-muted">Cap: {{ client.plan.resumes_per_month_limit|default:1000 }}</span>
+                </div>
+                <div class="progress" style="background: #1e293b; height: 7px;">
+                  <div class="progress-bar" style="background: #f59e0b; width: {% if client.plan.resumes_per_month_limit %}{% widthratio client.resumes_scanned_this_month client.plan.resumes_per_month_limit 100 %}{% else %}15{% endif %}%;"></div>
+                </div>
+              </td>
+              <td>
+                {% if client.status == 'active' %}
+                  <span class="status-pill status-pill-active">
+                    <span class="badge-dot"></span> Active
+                  </span>
+                {% elif client.status == 'suspended' %}
+                  <span class="status-pill status-pill-suspended">
+                    <span class="badge-dot"></span> Suspended
+                  </span>
+                {% else %}
+                  <span class="status-pill status-pill-trial">
+                    {{ client.status|default:'Trial'|capfirst }}
+                  </span>
+                {% endif %}
+              </td>
+              <td class="text-xs text-muted">
+                {{ client.created_at|date:"M d, Y" }}
+              </td>
+              <td style="text-align: right;">
+                <div class="d-flex align-center justify-end gap-2">
+                  <button 
+                    type="button" 
+                    class="btn btn-outline btn-sm change-plan-btn"
+                    style="border-color: #334155; color: #fbbf24; padding: 4px 8px; font-size: var(--text-xs);"
+                    data-client-id="{{ client.id }}"
+                    data-client-name="{{ client.company_name }}"
+                    data-current-plan="{{ client.plan.id|default:'' }}"
+                  >
+                    Plan
+                  </button>
+
+                  <form method="POST" action="/platform-control/clients/{{ client.id }}/toggle/" style="display: inline;">
+                    {% csrf_token %}
+                    {% if client.status == 'active' %}
+                      <button type="submit" class="btn btn-outline btn-sm" style="border-color: #ef4444; color: #f87171; padding: 4px 8px; font-size: var(--text-xs);" onclick="return confirm('Suspend tenant {{ client.company_name }}? They will be locked from initiating new scans.')">
+                        Suspend
+                      </button>
+                    {% else %}
+                      <button type="submit" class="btn btn-outline btn-sm" style="border-color: #10b981; color: #34d399; padding: 4px 8px; font-size: var(--text-xs);" onclick="return confirm('Reactivate tenant {{ client.company_name }}?')">
+                        Activate
+                      </button>
+                    {% endif %}
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="6" class="text-center p-8 text-muted">
+                No client accounts found.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Change Subscription Plan -->
+<div class="modal" id="changePlanModal">
+  <div class="modal-backdrop"></div>
+  <div class="modal-dialog" style="background: #0f172a; border-color: #1e293b; max-width: 480px;">
+    <div class="modal-header" style="border-bottom-color: #1e293b;">
+      <div>
+        <h3 class="modal-title" style="color: #f8fafc;">Change Company Subscription</h3>
+        <p class="text-xs text-muted mb-0 mt-1" id="changePlanCompanyName">Update tier &amp; quota allocation</p>
+      </div>
+      <button type="button" class="modal-close" data-modal-close>&times;</button>
+    </div>
+    <form method="POST" id="changePlanForm">
+      {% csrf_token %}
+      <div class="modal-body">
+        <div class="form-group mb-0">
+          <label class="form-label" style="color: #cbd5e1;">Select New Plan</label>
+          <select name="plan_id" id="planSelectInput" class="form-control" required style="background: #1e293b; border-color: #334155; color: #f8fafc;">
+            {% for p in plans %}
+              <option value="{{ p.id }}">{{ p.name }} — ₹{{ p.price_inr }}/mo ({{ p.resumes_per_month_limit }} resumes)</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer" style="background: #0d131f; border-top-color: #1e293b;">
+        <button type="button" class="btn btn-outline" data-modal-close style="border-color: #334155; color: #94a3b8;">Cancel</button>
+        <button type="submit" class="btn btn-primary" style="background: #f59e0b; color: #0f172a; border: none; font-weight: 700;">Confirm Change</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.getElementById('clientSearchInput')?.addEventListener('input', function(e) {
+    const term = e.target.value.toLowerCase().trim();
+    document.querySelectorAll('.client-row').forEach(row => {
+      const text = row.textContent.toLowerCase();
+      row.style.display = text.includes(term) ? '' : 'none';
+    });
+  });
+
+  document.querySelectorAll('.change-plan-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const clientId = btn.getAttribute('data-client-id');
+      const companyName = btn.getAttribute('data-client-name');
+      const currentPlan = btn.getAttribute('data-current-plan');
+
+      document.getElementById('changePlanCompanyName').textContent = `Reassign plan for ${companyName}`;
+      document.getElementById('changePlanForm').action = `/platform-control/clients/${clientId}/change-plan/`;
+
+      if (currentPlan) {
+        document.getElementById('planSelectInput').value = currentPlan;
+      }
+      window.openModal('changePlanModal');
+    });
+  });
+</script>
+{% endblock %}

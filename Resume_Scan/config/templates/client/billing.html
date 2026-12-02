@@ -1,0 +1,301 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Billing & Plans — ResumeScan AI{% endblock %}
+{% block page_title %}Billing & Subscription{% endblock %}
+
+{% block content %}
+<div class="billing-page" style="max-width: 1100px; margin: 0 auto;">
+
+  <!-- Page Header -->
+  <div class="mb-8">
+    <h2 class="text-3xl font-bold mb-1">Billing & Subscription</h2>
+    <p class="text-secondary mb-0">
+      Manage your subscription plan, review quota usage, and access payment history.
+    </p>
+  </div>
+
+  {% if messages %}
+  <div class="mb-6">
+    {% for msg in messages %}
+    <div class="alert alert-{{ msg.tags|default:'info' }} d-flex align-center gap-3" role="alert" style="padding: var(--space-4); border-radius: var(--radius-md); border-left: 4px solid {% if msg.tags == 'success' %}var(--color-success){% elif msg.tags == 'error' %}var(--color-danger){% else %}var(--color-primary){% endif %}; background: {% if msg.tags == 'success' %}var(--color-success-light){% elif msg.tags == 'error' %}var(--color-danger-light){% else %}var(--color-primary-light){% endif %};">
+      <span>{{ msg }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Current Plan & Usage Row -->
+  <div class="d-grid grid-2 gap-6 mb-8">
+
+    <!-- Current Plan Card -->
+    <div class="card" style="border-left: 4px solid var(--color-primary);">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Current Plan</h3>
+          <p class="text-xs text-muted mb-0 mt-1">Your active subscription tier</p>
+        </div>
+        <span class="badge badge-primary font-semibold">
+          {{ current_plan.name|default:'Starter Trial' }}
+        </span>
+      </div>
+      <div class="card-body">
+        <div class="d-flex align-center gap-4 mb-4">
+          <div>
+            <span class="text-4xl font-bold text-primary">
+              {% if current_plan.price_inr %}₹{{ current_plan.price_inr }}{% else %}Free{% endif %}
+            </span>
+            {% if current_plan.price_inr %}<span class="text-muted text-sm"> / month</span>{% endif %}
+          </div>
+          <div>
+            <span class="status-pill status-pill-active">
+              <span class="badge-dot"></span>
+              {{ tenant.status|default:'Active'|capfirst }}
+            </span>
+          </div>
+        </div>
+
+        <div class="d-grid grid-2 gap-4 mb-4">
+          <div>
+            <span class="text-xs text-muted font-semibold d-block">MONTHLY LIMIT</span>
+            <span class="text-xl font-bold">
+              {{ current_plan.resumes_per_month_limit|default:50 }}
+            </span>
+            <span class="text-xs text-muted"> resumes</span>
+          </div>
+          <div>
+            <span class="text-xs text-muted font-semibold d-block">TEAM SEATS</span>
+            <span class="text-xl font-bold">
+              {{ current_plan.max_recruiters|default:1 }}
+            </span>
+            <span class="text-xs text-muted"> recruiters</span>
+          </div>
+        </div>
+
+        {% if tenant.current_period_end %}
+        <p class="text-xs text-muted mb-0">
+          Renews on <strong>{{ tenant.current_period_end|date:"F d, Y" }}</strong>
+        </p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Usage Meter Card -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Monthly Usage</h3>
+          <p class="text-xs text-muted mb-0 mt-1">Resumes scanned this billing cycle</p>
+        </div>
+      </div>
+      <div class="card-body">
+        {% with used=tenant.resumes_scanned_this_month limit=current_plan.resumes_per_month_limit|default:50 %}
+        <div class="d-flex justify-between align-center mb-3">
+          <span class="text-3xl font-bold text-primary">{{ used }}</span>
+          <span class="text-sm text-muted">of {{ limit }} resumes</span>
+        </div>
+
+        <div class="mb-4">
+          <div class="d-flex justify-between text-xs font-semibold mb-2">
+            <span>Quota utilization</span>
+            <span class="text-primary">{% widthratio used limit 100 %}%</span>
+          </div>
+          <div class="progress progress-lg">
+            <div class="progress-bar" style="width: {% widthratio used limit 100 %}%;
+              {% if used > limit|add:'-10' %}background: var(--color-danger);{% endif %}">
+            </div>
+          </div>
+        </div>
+
+        <p class="text-xs text-muted mb-0">
+          {% widthratio used limit 100 as pct %}
+          {% if pct >= 90 %}
+            ⚠️ You are near your monthly limit. Consider upgrading your plan.
+          {% elif pct >= 70 %}
+            📊 You've used {{ pct }}% of your monthly quota.
+          {% else %}
+            ✅ Healthy usage — {{ limit|add:"-" }}{{ used }} resumes remaining this month.
+          {% endif %}
+        </p>
+        {% endwith %}
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Available Plans -->
+  <div class="card mb-8">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Available Plans</h3>
+        <p class="text-xs text-muted mb-0 mt-1">Upgrade or switch your subscription tier</p>
+      </div>
+    </div>
+    <div class="card-body">
+      {% if plans %}
+      <div class="d-grid gap-6" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
+        {% for plan in plans %}
+        <div class="card {% if plan == current_plan %}card-highlighted{% endif %}" style="{% if plan == current_plan %}border: 2px solid var(--color-primary);{% else %}border: 1px solid var(--border-color);{% endif %} position: relative; border-radius: var(--radius-lg);">
+          {% if plan == current_plan %}
+          <div style="position:absolute; top:-12px; left:50%; transform:translateX(-50%); background:var(--color-primary); color:white; border-radius:var(--radius-full); padding: 2px 14px; font-size:var(--text-xs); font-weight:600; white-space:nowrap;">
+            Current Plan
+          </div>
+          {% endif %}
+          <div class="card-body" style="padding: var(--space-6);">
+            <h4 class="font-bold text-lg mb-1">{{ plan.name }}</h4>
+            <div class="mb-4">
+              <span class="text-3xl font-bold text-primary">
+                {% if plan.price_inr %}₹{{ plan.price_inr }}{% else %}Free{% endif %}
+              </span>
+              {% if plan.price_inr %}<span class="text-muted text-sm">/mo</span>{% endif %}
+            </div>
+
+            <ul class="text-sm text-secondary mb-5" style="list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:var(--space-2);">
+              <li class="d-flex align-center gap-2">
+                <span class="text-success font-bold" style="color: var(--color-success);">&check;</span>
+                <span>{{ plan.resumes_per_month_limit|default:50 }} resumes / month</span>
+              </li>
+              <li class="d-flex align-center gap-2">
+                <span class="text-success font-bold" style="color: var(--color-success);">&check;</span>
+                <span>Up to {{ plan.max_recruiters|default:1 }} recruiter seat{{ plan.max_recruiters|default:1|pluralize }}</span>
+              </li>
+              <li class="d-flex align-center gap-2">
+                <span class="text-success font-bold" style="color: var(--color-success);">&check;</span>
+                <span>AI + ML screening engine</span>
+              </li>
+              <li class="d-flex align-center gap-2">
+                <span class="text-success font-bold" style="color: var(--color-success);">&check;</span>
+                <span>Zero-retention guarantee</span>
+              </li>
+              {% if plan.price_inr >= 4999 %}
+              <li class="d-flex align-center gap-2">
+                <span class="text-success font-bold" style="color: var(--color-success);">&check;</span>
+                <span>Priority email support</span>
+              </li>
+              {% endif %}
+              {% if plan.price_inr >= 9999 %}
+              <li class="d-flex align-center gap-2">
+                <span class="text-success font-bold" style="color: var(--color-success);">&check;</span>
+                <span>Dedicated account manager</span>
+              </li>
+              {% endif %}
+            </ul>
+
+            {% if plan == current_plan %}
+            <button class="btn btn-outline w-full" disabled>Current Plan</button>
+            {% else %}
+            <form method="POST" action="/billing/checkout/{{ plan.id }}/">
+              {% csrf_token %}
+              <input type="hidden" name="confirm_upgrade" value="1">
+              <button type="submit" class="btn btn-primary w-full">
+                {% if plan.price_inr > current_plan.price_inr|default:0 %}
+                  Upgrade to {{ plan.name }}
+                {% else %}
+                  Switch to {{ plan.name }}
+                {% endif %}
+              </button>
+            </form>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-state-icon">📋</div>
+        <h4 class="empty-state-title">No plans available</h4>
+        <p class="empty-state-description">Contact support to configure subscription plans.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Payment History -->
+  <div class="card mb-8">
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">Payment History</h3>
+        <p class="text-xs text-muted mb-0 mt-1">Recent transactions and billing receipts</p>
+      </div>
+    </div>
+    {% if transactions %}
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Plan</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Order ID</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for txn in transactions %}
+          <tr>
+            <td class="text-sm">{{ txn.created_at|date:"M d, Y" }}</td>
+            <td class="font-semibold text-sm">{{ txn.plan.name|default:'—' }}</td>
+            <td class="text-sm font-bold">₹{{ txn.amount_inr }}</td>
+            <td>
+              {% if txn.status == 'captured' %}
+                <span class="badge badge-success">Paid</span>
+              {% elif txn.status == 'pending' %}
+                <span class="badge badge-warning">Pending</span>
+              {% elif txn.status == 'failed' %}
+                <span class="badge badge-danger">Failed</span>
+              {% else %}
+                <span class="badge">{{ txn.status|capfirst }}</span>
+              {% endif %}
+            </td>
+            <td class="text-xs text-muted font-mono">{{ txn.razorpay_order_id|default:'—' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="card-body">
+      <div class="empty-state" style="padding: var(--space-6) 0;">
+        <div class="empty-state-icon">💳</div>
+        <h4 class="empty-state-title">No transactions yet</h4>
+        <p class="empty-state-description">Your payment history will appear here after your first transaction.</p>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Zero-Retention Notice -->
+  <div class="card mb-6" style="border-left: 4px solid var(--color-success);">
+    <div class="card-header">
+      <div class="d-flex align-center gap-2">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-success">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+        </svg>
+        <h3 class="card-title">Security & Compliance</h3>
+      </div>
+      <span class="badge badge-success">GDPR &amp; DPDP Verified</span>
+    </div>
+    <div class="card-body">
+      <div class="d-grid grid-2 gap-4 text-xs text-secondary">
+        <div class="d-flex align-center gap-2">
+          <span class="text-success font-bold">&check;</span>
+          <span>All resume files processed in-memory — never stored on disk</span>
+        </div>
+        <div class="d-flex align-center gap-2">
+          <span class="text-success font-bold">&check;</span>
+          <span>Payment data processed exclusively by Razorpay PCI-DSS infrastructure</span>
+        </div>
+        <div class="d-flex align-center gap-2">
+          <span class="text-success font-bold">&check;</span>
+          <span>SHA-256 fingerprints for duplicate detection only — no content storage</span>
+        </div>
+        <div class="d-flex align-center gap-2">
+          <span class="text-success font-bold">&check;</span>
+          <span>Multi-tenant database isolation on every row and query</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

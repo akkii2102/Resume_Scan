@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}New Resume Scan — ResumeScan AI{% endblock %}
+{% block page_title %}New Resume Scan{% endblock %}
+
+{% block content %}
+<div class="new-batch-page" style="max-width: 960px; margin: 0 auto;">
+  <!-- Header Info -->
+  <div class="mb-6">
+    <div class="d-flex align-center gap-2 mb-2">
+      <a href="/dashboard/" class="text-xs text-muted font-medium">&larr; Back to Dashboard</a>
+      <span class="text-xs text-muted">/</span>
+      <span class="text-xs text-primary font-semibold">New Scan</span>
+    </div>
+    <h2 class="text-3xl font-bold mb-1">Create New Resume Scan</h2>
+    <p class="text-secondary mb-0">
+      Upload up to 100 candidate resumes (.pdf, .docx). The engine parses documents strictly in-memory, scores them against your criteria, and executes immediate hard purge.
+    </p>
+  </div>
+
+  <form method="POST" action="/batches/new/" enctype="multipart/form-data" id="batchUploadForm">
+    {% csrf_token %}
+
+    <!-- Batch Name Card -->
+    <div class="card mb-6">
+      <div class="card-body">
+        <div class="form-group mb-0">
+          <label class="form-label" for="batchName">
+            Batch Name / Role Title <span class="text-danger">*</span>
+          </label>
+          <input 
+            type="text" 
+            name="batch_name" 
+            id="batchName" 
+            class="form-control" 
+            placeholder="e.g. Senior Frontend Engineer — Q4 Hiring" 
+            required
+            value="{{ request.POST.batch_name|default:'' }}"
+          >
+          <small class="text-xs text-muted mt-1 d-block">
+            Used as the header reference for reports and notification emails.
+          </small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Drag-and-Drop File Upload Area -->
+    <div class="card mb-6">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Upload Candidate Resumes</h3>
+          <p class="text-xs text-muted mb-0 mt-1">Accepts PDF and DOCX documents (Up to 100 files, max 50MB per file)</p>
+        </div>
+        <span class="badge badge-neutral" id="fileCountBadge">
+          0 / 100 files selected
+        </span>
+      </div>
+      <div class="card-body">
+        <!-- Hidden actual file input -->
+        <input 
+          type="file" 
+          name="resumes" 
+          id="resumeFileInput" 
+          multiple 
+          accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" 
+          style="display: none;"
+        >
+
+        <!-- Visual Drop Zone -->
+        <div class="drop-zone" id="dropZone">
+          <div class="drop-zone-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+          </div>
+          <div class="drop-zone-title">Drag & Drop Resume Documents Here</div>
+          <div class="drop-zone-desc">
+            or <strong class="text-primary" style="text-decoration: underline;">click to browse files</strong> from your computer
+          </div>
+          <div class="d-flex align-center gap-2">
+            <span class="badge badge-neutral">.PDF</span>
+            <span class="badge badge-neutral">.DOCX</span>
+            <span class="badge badge-success">Zero-Retention Compliant</span>
+          </div>
+        </div>
+
+        <!-- File List Preview Container -->
+        <div class="file-preview-list" id="fileListContainer"></div>
+      </div>
+    </div>
+
+    <!-- Job Description Input -->
+    <div class="card mb-6">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Target Job Description (JD) <span class="text-danger">*</span></h3>
+          <p class="text-xs text-muted mb-0 mt-1">Provide comprehensive requirements, must-have skills, and role expectations.</p>
+        </div>
+        <span class="badge badge-neutral text-xs">Evaluation Benchmark</span>
+      </div>
+      <div class="card-body">
+        <div class="form-group mb-0">
+          <textarea 
+            name="job_description" 
+            id="jobDescription" 
+            class="form-control" 
+            rows="8" 
+            placeholder="Paste complete Job Description here...
+
+Key Responsibilities:
+- Design and develop scalable microservices using Python and Django.
+- Implement responsive interfaces with modern CSS and vanilla JavaScript.
+- Collaborate with cross-functional product and infrastructure teams.
+
+Must-Have Qualifications:
+- 3+ years experience with Python & Django.
+- Deep understanding of SQL databases (PostgreSQL preferred).
+- Hands-on experience with REST APIs and background task queues (Celery/Redis)."
+            required
+          >{{ request.POST.job_description|default:'' }}</textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Submission Control Footer -->
+    <div class="card card-glass mb-8">
+      <div class="card-body d-flex justify-between align-center flex-wrap gap-4">
+        <div>
+          <div class="d-flex align-center gap-2 text-xs text-muted">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            <span>Temporary RAM extraction: all documents wiped immediately upon scoring.</span>
+          </div>
+        </div>
+        <div class="d-flex align-center gap-3">
+          <a href="/dashboard/" class="btn btn-outline">Cancel</a>
+          <button type="submit" class="btn btn-primary btn-lg" id="startScanBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            <span id="startScanBtnText">Start AI Resume Scan</span>
+            <span id="startScanSpinner" class="spinner spinner-sm" style="display: none; border-top-color: #fff;"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/upload.js' %}"></script>
+{% endblock %}

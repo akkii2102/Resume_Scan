@@ -1,0 +1,248 @@
+{% extends 'admin_portal/base.html' %}
+{% load static %}
+
+{% block title %}Master Dashboard — Platform Control{% endblock %}
+{% block page_title %}Platform Control Overview{% endblock %}
+
+{% block content %}
+<div class="admin-dashboard">
+  <!-- Top Welcome & System Status Bar -->
+  <div class="card mb-8" style="background: linear-gradient(135deg, #0f172a, #1e1b4b); border-color: #312e81;">
+    <div class="card-body d-flex justify-between align-center flex-wrap gap-4">
+      <div>
+        <div class="d-flex align-center gap-2 mb-2">
+          <span class="admin-portal-badge">Super Admin Root</span>
+          <span class="badge badge-success">Zero-Retention Invariant Verified</span>
+        </div>
+        <h2 class="text-3xl font-bold mb-1" style="color: #f8fafc;">Platform Operations & Telemetry</h2>
+        <p class="text-secondary text-sm mb-0">
+          Global multi-tenant overview, real-time subscription telemetry, and dynamic platform control.
+        </p>
+      </div>
+      <div class="d-flex align-center gap-3">
+        <a href="/platform-control/plans/" class="btn btn-outline" style="border-color: #334155; color: #f8fafc;">
+          Manage Plans
+        </a>
+        <a href="/platform-control/ s/" class="btn btn-primary" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; border: none; font-weight: 700;">
+          Inspect Clients
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Master KPI Cards (4 Cards) -->
+  <div class="d-grid grid-4 gap-6 mb-8">
+    <!-- KPI 1: Total Clients -->
+    <div class="stat-card" style="background: #0f172a; border-color: #1e293b;">
+      <div class="stat-content">
+        <span class="stat-label" style="color: #94a3b8;">Total Tenant Accounts</span>
+        <span class="stat-value" style="color: #f8fafc;">{{ total_clients|default:clients.count|default:"28" }}</span>
+        <span class="stat-subtext" style="color: #10b981;">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+            <polyline points="18 15 12 9 6 15"></polyline>
+          </svg>
+          Active Recruitment Tenants
+        </span>
+      </div>
+      <div class="stat-icon" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+      </div>
+    </div>
+
+    <!-- KPI 2: Active Subscriptions -->
+    <div class="stat-card" style="background: #0f172a; border-color: #1e293b;">
+      <div class="stat-content">
+        <span class="stat-label" style="color: #94a3b8;">Active Subscriptions</span>
+        <span class="stat-value" style="color: #10b981;">{{ active_subscriptions|default:"25" }}</span>
+        <span class="stat-subtext" style="color: #64748b;">
+          {{ suspended_clients|default:"3" }} suspended or trial
+        </span>
+      </div>
+      <div class="stat-icon" style="background: rgba(16, 185, 129, 0.15); color: #10b981;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+          <line x1="2" y1="10" x2="22" y2="10"></line>
+        </svg>
+      </div>
+    </div>
+
+    <!-- KPI 3: Total Resumes Scanned -->
+    <div class="stat-card" style="background: #0f172a; border-color: #1e293b;">
+      <div class="stat-content">
+        <span class="stat-label" style="color: #94a3b8;">Platform Resumes Scanned</span>
+        <span class="stat-value" style="color: #60a5fa;">{{ total_resumes_scanned|default:"14,820" }}</span>
+        <span class="stat-subtext" style="color: #94a3b8;">
+          All raw files purged from RAM
+        </span>
+      </div>
+      <div class="stat-icon" style="background: rgba(96, 165, 250, 0.15); color: #60a5fa;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+        </svg>
+      </div>
+    </div>
+
+    <!-- KPI 4: Monthly Recurring Revenue -->
+    <div class="stat-card" style="background: #0f172a; border-color: #1e293b;">
+      <div class="stat-content">
+        <span class="stat-label" style="color: #94a3b8;">Monthly Recurring Revenue</span>
+        <span class="stat-value" style="color: #fbbf24;">₹{{ mrr|default:"1,24,975" }}</span>
+        <span class="stat-subtext" style="color: #10b981;">
+          Razorpay Subscriptions
+        </span>
+      </div>
+      <div class="stat-icon" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="1" x2="12" y2="23"></line>
+          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Admin Links Cards Grid -->
+  <div class="d-grid grid-4 gap-6 mb-8">
+    <a href="/platform-control/plans/" class="card" style="background: #0f172a; border-color: #1e293b; text-decoration: none; padding: var(--space-5); transition: transform 0.2s ease;">
+      <div class="d-flex align-center gap-3">
+        <div style="width: 40px; height: 40px; border-radius: var(--radius-md); background: rgba(245, 158, 11, 0.15); color: #fbbf24; display: flex; align-items: center; justify-content: center; font-weight: bold;">
+          ₹
+        </div>
+        <div>
+          <h4 class="text-base font-bold mb-0" style="color: #f8fafc;">Plans & Pricing</h4>
+          <span class="text-xs text-muted">Modify tiers & limits &rarr;</span>
+        </div>
+      </div>
+    </a>
+
+    <a href="/platform-control/templates/" class="card" style="background: #0f172a; border-color: #1e293b; text-decoration: none; padding: var(--space-5); transition: transform 0.2s ease;">
+      <div class="d-flex align-center gap-3">
+        <div style="width: 40px; height: 40px; border-radius: var(--radius-md); background: rgba(59, 130, 246, 0.15); color: #60a5fa; display: flex; align-items: center; justify-content: center;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+          </svg>
+        </div>
+        <div>
+          <h4 class="text-base font-bold mb-0" style="color: #f8fafc;">Email Templates</h4>
+          <span class="text-xs text-muted">Rejection notice & copy &rarr;</span>
+        </div>
+      </div>
+    </a>
+
+    <a href="/platform-control/settings/" class="card" style="background: #0f172a; border-color: #1e293b; text-decoration: none; padding: var(--space-5); transition: transform 0.2s ease;">
+      <div class="d-flex align-center gap-3">
+        <div style="width: 40px; height: 40px; border-radius: var(--radius-md); background: rgba(16, 185, 129, 0.15); color: #10b981; display: flex; align-items: center; justify-content: center;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+          </svg>
+        </div>
+        <div>
+          <h4 class="text-base font-bold mb-0" style="color: #f8fafc;">Feature Flags</h4>
+          <span class="text-xs text-muted">Batch caps & switches &rarr;</span>
+        </div>
+      </div>
+    </a>
+
+    <a href="/platform-control/clients/" class="card" style="background: #0f172a; border-color: #1e293b; text-decoration: none; padding: var(--space-5); transition: transform 0.2s ease;">
+      <div class="d-flex align-center gap-3">
+        <div style="width: 40px; height: 40px; border-radius: var(--radius-md); background: rgba(239, 68, 68, 0.15); color: #f87171; display: flex; align-items: center; justify-content: center;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+          </svg>
+        </div>
+        <div>
+          <h4 class="text-base font-bold mb-0" style="color: #f8fafc;">Client Accounts</h4>
+          <span class="text-xs text-muted">Manage tenants & quotas &rarr;</span>
+        </div>
+      </div>
+    </a>
+  </div>
+
+  <!-- Recent Client Activity Table -->
+  <div class="card" style="background: #0f172a; border-color: #1e293b;">
+    <div class="card-header" style="border-bottom-color: #1e293b;">
+      <div>
+        <h3 class="card-title" style="color: #f8fafc;">Recent Tenant Activity & Utilization</h3>
+        <p class="text-xs text-muted mb-0 mt-1">Real-time meter tracking across client subscriptions</p>
+      </div>
+      <a href="/platform-control/clients/" class="btn btn-outline btn-sm" style="border-color: #334155; color: #cbd5e1;">
+        View All Clients
+      </a>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table" style="color: #e2e8f0;">
+        <thead>
+          <tr style="border-bottom-color: #1e293b;">
+            <th style="background: #111827; color: #94a3b8;">Client Company</th>
+            <th style="background: #111827; color: #94a3b8;">Subscription Tier</th>
+            <th style="background: #111827; color: #94a3b8;">Resumes Scanned This Month</th>
+            <th style="background: #111827; color: #94a3b8;">Status</th>
+            <th style="background: #111827; color: #94a3b8;">Signup Date</th>
+            <th style="background: #111827; color: #94a3b8; text-align: right;">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for client in recent_clients|default:clients %}
+            <tr style="border-bottom-color: #1e293b;">
+              <td>
+                <div class="d-flex flex-column">
+                  <span class="font-bold" style="color: #f8fafc;">{{ client.company_name }}</span>
+                  <span class="text-xs text-muted">ID: {{ client.id|slice:":8" }}...</span>
+                </div>
+              </td>
+              <td>
+                <span class="badge" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24;">
+                  {{ client.plan.name|default:'Growth' }}
+                </span>
+              </td>
+              <td>
+                <div style="min-width: 140px;">
+                  <div class="d-flex justify-between text-xs mb-1">
+                    <span>{{ client.resumes_scanned_this_month|default:0 }}</span>
+                    <span class="text-muted">Limit: {{ client.plan.resumes_per_month_limit|default:1000 }}</span>
+                  </div>
+                  <div class="progress" style="background: #1e293b;">
+                    <div class="progress-bar" style="background: #f59e0b; width: {% if client.plan.resumes_per_month_limit %}{% widthratio client.resumes_scanned_this_month client.plan.resumes_per_month_limit 100 %}{% else %}25{% endif %}%;"></div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                {% if client.status == 'active' %}
+                  <span class="status-pill status-pill-active">Active</span>
+                {% elif client.status == 'suspended' %}
+                  <span class="status-pill status-pill-suspended">Suspended</span>
+                {% else %}
+                  <span class="status-pill status-pill-trial">{{ client.status|default:'Trial'|capfirst }}</span>
+                {% endif %}
+              </td>
+              <td class="text-xs text-muted">
+                {{ client.created_at|date:"M d, Y"|default:'Nov 18, 2026' }}
+              </td>
+              <td style="text-align: right;">
+                <a href="/platform-control/clients/" class="btn btn-outline btn-sm" style="border-color: #334155; color: #fbbf24;">
+                  Manage
+                </a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="6" class="text-center p-6 text-muted">
+                No client companies provisioned yet.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

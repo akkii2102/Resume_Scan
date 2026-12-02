@@ -1,0 +1,135 @@
+
+1. Quick Credentials Reference
+A. Platform Super Admin Portal (Shopify-Style Control Panel)
+
+Use this to manage plans, toggle feature flags, suspend/reactivate companies, and edit global email templates.
+
+URL: http://127.0.0.1:8000/platform-control/login/
+Email: admin@resumescan.ai
+Password: AdminPassword123!
+B. Recruiter / Client Workspace
+
+Use this to screen resumes, view candidate rankings, export Excel/PDF reports, send bulk rejections, and manage team members.
+
+URL: http://127.0.0.1:8000/login/
+Email: ak@gmail.com
+Password:   
+(Note: You can also register a brand-new company workspace at http://127.0.0.1:8000/signup/
+)
+C. Standard Django Admin
+
+Built-in Django backend.
+
+URL: http://127.0.0.1:8000/admin/
+Email: superuser@resumescan.ai
+Password: SuperuserPassword123!
+2. Step-by-Step Instructions to Run the Project
+
+Open PowerShell in the project directory: c:\Users\AKSHIL SONDAGAR\OneDrive\Desktop\Resume_Scan-main
+
+Step 1: Activate Virtual Environment
+powershell
+.\venv\Scripts\Activate.ps1
+Step 2: Verify Migrations (Already Up to Date)
+powershell
+python manage.py migrate
+Step 3: (Optional) Re-seed Default Plans and Admin Accounts
+
+If you ever reset the database, run this to restore plans, default templates, and admin accounts:
+
+powershell
+python manage.py seed_data
+Step 4: Start the Django Development Server
+powershell
+python manage.py runserver 127.0.0.1:8000
+
+Open your browser and navigate to: http://127.0.0.1:8000
+
+3. Complete Feature Walkthrough & Verification
+Part 1: Recruiter Experience
+
+Log in as Recruiter:
+
+Go to http://127.0.0.1:8000/login/
+Email: ak@gmail.com | Password: Recruiter123!
+You land on the Recruiter Dashboard (/dashboard/
+).
+
+Upload & Screen Resumes (New Scan):
+
+Click "New Scan" or go to http://127.0.0.1:8000/batches/new/
+Enter a Batch Name (e.g. Senior Python Backend Lead)
+Paste a Job Description (responsibilities, required skills, years of experience)
+Drag & drop or browse resume files (.pdf or .docx)
+Click "Start AI Evaluation"
+The system parses files in memory, extracts entities, computes similarity and Claude AI scores, and displays the Evaluation Matrix.
+
+Check Reports & Dossiers:
+
+Click "Reports" in the sidebar navigation or go to http://127.0.0.1:8000/reports/
+You will see the evaluated batches with:
+"Excel" button: Streams a formatted .xlsx spreadsheet on the fly.
+"PDF" button: Streams an executive PDF dossier report.
+"Matrix" button: Opens the full candidate results table.
+
+Bulk Rejection Email Workflow:
+
+From any batch results page, click "Send Rejections"
+A modal appears showing only candidates in Rejected status (Selected and Needs Review candidates are strictly excluded).
+Recruiter can review or edit the email message and confirm delivery.
+
+Team Management & Settings:
+
+Go to http://127.0.0.1:8000/dashboard/team/
+ to invite recruiters to your company.
+Go to http://127.0.0.1:8000/settings/
+ to edit company profile.
+
+Billing & Monthly Quota:
+
+Go to http://127.0.0.1:8000/billing/
+ to inspect monthly resume usage and upgrade subscription plans.
+Part 2: Super Admin Portal Experience
+
+Log in as Super Admin:
+
+Open an Incognito window or log out of the recruiter account.
+Go to http://127.0.0.1:8000/platform-control/login/
+Email: admin@resumescan.ai | Password: AdminPassword123!
+You land on the Platform Control Dashboard (/platform-control/dashboard/
+).
+
+Inspect & Manage Client Companies:
+
+Go to http://127.0.0.1:8000/platform-control/clients/
+View monthly usage, active plans, and company statuses.
+You can Suspend or Reactivate any company, or change their subscription tier with one click.
+(Zero-retention invariant: Super admin can inspect usage counts, but cannot view candidate resume text).
+
+Plan Manager:
+
+Go to http://127.0.0.1:8000/platform-control/plans/
+Create, edit monthly INR pricing, adjust resume quota limits, or activate/deactivate tiers.
+
+Email Template Management:
+
+Go to http://127.0.0.1:8000/platform-control/email-templates/
+Edit the Rejection, Welcome, and Renewal reminder templates with dynamic placeholders ({{candidate_name}}, {{company_name}}, {{job_title}}).
+Use the Live Preview modal to test interpolation.
+
+Global Feature Flags:
+
+Go to http://127.0.0.1:8000/platform-control/settings/
+Toggle enable_pdf_reports, maintenance_mode, and adjust max_batch_size. Changes take effect instantly without restarting the server.
+4. Running the Automated Test Suite
+
+To verify all 97 automated tests across every application module (core, screening, reporting, communication, platform admin, and billing):
+
+powershell
+.\venv\Scripts\python.exe manage.py test
+
+Expected output:
+
+text
+Ran 97 tests in ~87s
+OK
