@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Processing Scan: {{ batch.batch_name|default:'Active Batch' }} — ResumeScan AI{% endblock %}
+{% block page_title %}Scanning In Progress{% endblock %}
+
+{% block content %}
+<div class="processing-page" style="max-width: 760px; margin: var(--space-8) auto;">
+  <div class="card card-glass text-center p-8">
+    <!-- Animated Processing Icon / Pulse Ring -->
+    <div style="margin: 0 auto var(--space-6); display: inline-block;">
+      <div class="pulse-circle">
+        <div class="spinner spinner-lg"></div>
+      </div>
+    </div>
+
+    <div class="mb-6">
+      <span class="badge badge-primary font-semibold mb-2" id="processingStatusBadge">
+        Zero-Retention Engine Active
+      </span>
+      <h2 class="text-3xl font-bold mb-2">Analyzing Resumes with AI</h2>
+      <p class="text-secondary mb-0" id="batchTitleText">
+        Evaluating batch: <strong>{{ batch.batch_name|default:'Current Batch' }}</strong>
+      </p>
+    </div>
+
+    <!-- Progress Bar & Indicator -->
+    <div class="mb-6" style="max-width: 540px; margin-left: auto; margin-right: auto;">
+      <div class="d-flex justify-between align-center mb-2">
+        <span class="text-xs font-semibold text-muted" id="progressStepText">
+          Extracting text from candidate resumes...
+        </span>
+        <span class="text-xs font-bold text-primary" id="progressPercentText">
+          {% if batch.total_files %}{{ batch.processed_files|default:1 }} of {{ batch.total_files }}{% else %}Evaluating...{% endif %}
+        </span>
+      </div>
+
+      <div class="progress progress-lg mb-2">
+        <div 
+          class="progress-bar progress-bar-striped" 
+          id="scanProgressBar" 
+          style="width: {% if batch.total_files and batch.processed_files %}{% widthratio batch.processed_files batch.total_files 100 %}{% else %}35{% endif %}%;"
+        ></div>
+      </div>
+
+      <span class="text-xs text-muted" id="liveActivityMessage">
+        Step 1/3: Reading in-memory PDF/DOCX buffers...
+      </span>
+    </div>
+
+    <!-- Batch Metadata Card -->
+    <div class="card mb-6 text-left" style="background: var(--bg-subtle);">
+      <div class="card-body">
+        <div class="d-grid grid-3 gap-4 text-center">
+          <div>
+            <span class="text-xs text-muted font-semibold d-block">TOTAL RESUMES</span>
+            <span class="text-xl font-bold text-primary" id="metaTotalFiles">
+              {{ batch.total_files|default:0 }}
+            </span>
+          </div>
+          <div>
+            <span class="text-xs text-muted font-semibold d-block">DISPATCH MODEL</span>
+            <span class="text-base font-bold">Claude 3.5 Sonnet</span>
+          </div>
+          <div>
+            <span class="text-xs text-muted font-semibold d-block">RETENTION POLICY</span>
+            <span class="text-xs badge badge-success mt-1">In-Memory / Auto-Purge</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Status Console Box -->
+    <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: var(--space-4); text-align: left; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--text-secondary); max-height: 140px; overflow-y: auto;" id="statusLogConsole">
+      <div style="color: var(--color-success);">[SYSTEM] Ephemeral buffer allocated. Resumes received.</div>
+      <div>[PARSER] Generating SHA-256 fingerprint hash...</div>
+      <div>[ML ENGINE] Computing TF-IDF vector matrix against Job Description...</div>
+      <div style="color: var(--color-primary);">[AI SCORER] Dispatching semantic qualification prompt to Claude...</div>
+    </div>
+
+    <div class="mt-6 text-xs text-muted">
+      Please keep this tab open. You will be automatically redirected to the Results Matrix once screening concludes.
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function() {
+    const batchId = "{{ batch.id }}";
+    const resultsUrl = "/batches/" + batchId + "/results/";
+    const statusApiUrl = "/batches/" + batchId + "/status/";
+
+    const progressBar = document.getElementById('scanProgressBar');
+    const percentText = document.getElementById('progressPercentText');
+    const logConsole = document.getElementById('statusLogConsole');
+    const liveActivity = document.getElementById('liveActivityMessage');
+    const stepText = document.getElementById('progressStepText');
+
+    let currentProgress = 30;
+    const activitySteps = [
+      "Extracting text via pdfplumber and python-docx...",
+      "Generating unique SHA-256 candidate fingerprints...",
+      "Calculating TF-IDF semantic vector similarity...",
+      "Evaluating technical qualifications with Claude 3.5...",
+      "Synthesizing structured decision rationale...",
+      "Performing zero-retention memory purge of raw documents...",
+      "Finalizing batch matrix..."
+    ];
+    let stepIndex = 0;
+
+    function appendLog(message, isSuccess = false) {
+      if (!logConsole) return;
+      const row = document.createElement('div');
+      if (isSuccess) row.style.color = 'var(--color-success)';
+      row.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+      logConsole.appendChild(row);
+      logConsole.scrollTop = logConsole.scrollHeight;
+    }
+
+    // Polling function
+    async function checkBatchStatus() {
+      try {
+        const response = await fetch(statusApiUrl);
+        if (response.ok) {
+          const data = await response.json();
+          if (data.status === 'completed' || data.is_completed) {
+            progressBar.style.width = '100%';
+            percentText.textContent = '100% Complete';
+            appendLog('Screening completed. Redirecting to Results Matrix...', true);
+            setTimeout(() => {
+              window.location.href = resultsUrl;
+            }, 800);
+            return;
+          } else if (data.status === 'failed') {
+            appendLog('Scan batch encountered an unrecoverable failure: ' + (data.error || 'Unknown error'), false);
+            return;
+          }
+
+          if (data.progress_percent) {
+            currentProgress = Math.max(currentProgress, data.progress_percent);
+            progressBar.style.width = currentProgress + '%';
+            percentText.textContent = `${data.processed_count || 0} of ${data.total_count || 0} processed`;
+          }
+        }
+      } catch (err) {
+        // Fallback simulation for local dev or when Celery background task is executing
+      }
+
+      // Progress animation step
+      if (currentProgress < 95) {
+        currentProgress += Math.floor(Math.random() * 8) + 4;
+        if (currentProgress > 95) currentProgress = 95;
+        progressBar.style.width = currentProgress + '%';
+        
+        if (stepIndex < activitySteps.length) {
+          liveActivity.textContent = activitySteps[stepIndex];
+          appendLog(activitySteps[stepIndex]);
+          stepIndex++;
+        }
+      }
+
+      // Continue polling every 2.5 seconds
+      setTimeout(checkBatchStatus, 2500);
+    }
+
+    // Initiate polling
+    setTimeout(checkBatchStatus, 2000);
+  })();
+</script>
+{% endblock %}

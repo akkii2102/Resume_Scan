@@ -1,0 +1,253 @@
+{% extends 'admin_portal/base.html' %}
+{% load static %}
+
+{% block title %}Email Templates Editor — Platform Control{% endblock %}
+{% block page_title %}Dynamic Email Templates{% endblock %}
+
+{% block content %}
+<div class="email-templates-page">
+  <div class="mb-6">
+    <h2 class="text-3xl font-bold mb-1" style="color: #f8fafc;">System Email Templates</h2>
+    <p class="text-secondary text-sm mb-0">
+      Configure automated and recruiter-dispatched system email copies with live variable interpolation.
+    </p>
+  </div>
+
+  <div class="d-grid grid-3 gap-6">
+    <!-- Main Left 2 columns: Template Editors -->
+    <div style="grid-column: span 2;">
+      <!-- Template 1: Candidate Rejection Notice -->
+      <div class="card mb-6" style="background: #0f172a; border-color: #1e293b;">
+        <div class="card-header" style="border-bottom-color: #1e293b;">
+          <div>
+            <h3 class="card-title" style="color: #f8fafc;">Candidate Rejection Notice</h3>
+            <p class="text-xs text-muted mb-0 mt-1">Key: <code>rejection_email_template</code></p>
+          </div>
+          <span class="badge" style="background: rgba(239, 68, 68, 0.15); color: #f87171;">Recruiter Dispatched</span>
+        </div>
+        <form method="POST" action="/platform-control/templates/save/">
+          {% csrf_token %}
+          <input type="hidden" name="template_key" value="rejection_email_template">
+          <div class="card-body">
+            <div class="form-group mb-0">
+              <label class="form-label" style="color: #cbd5e1;">Email Body Template</label>
+              <textarea
+                id="rejectionTextarea"
+                name="template_value"
+                rows="7"
+                class="form-control"
+                style="background: #1e293b; border-color: #334155; color: #f8fafc; font-family: var(--font-body); font-size: var(--text-sm);"
+              >{% if rejection_template %}{{ rejection_template }}{% else %}Dear {{candidate_name}},
+
+Thank you for your interest in the {{job_title}} role at {{company_name}}.
+
+After careful review of your qualifications against our requirements, we have decided to pursue candidates whose background more closely aligns with our technical needs at this stage.
+
+We appreciate your time and wish you the best in your career pursuits.
+
+Sincerely,
+Recruitment Team at {{company_name}}{% endif %}</textarea>
+            </div>
+          </div>
+          <div class="card-footer d-flex justify-between align-center" style="background: #0d131f; border-top-color: #1e293b;">
+            <span class="text-xs text-muted">Dispatched only when recruiter confirms rejection batch.</span>
+            <div class="d-flex align-center gap-2">
+              <button type="button" class="btn btn-outline btn-sm preview-btn" data-target="rejectionTextarea" style="border-color: #334155; color: #fbbf24;">
+                Preview
+              </button>
+              <button type="submit" class="btn btn-primary btn-sm" style="background: #f59e0b; color: #0f172a; border: none; font-weight: 700;">
+                Save Template
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Template 2: Welcome Recruiter Notice -->
+      <div class="card mb-6" style="background: #0f172a; border-color: #1e293b;">
+        <div class="card-header" style="border-bottom-color: #1e293b;">
+          <div>
+            <h3 class="card-title" style="color: #f8fafc;">New Tenant Welcome Email</h3>
+            <p class="text-xs text-muted mb-0 mt-1">Key: <code>welcome_email_template</code></p>
+          </div>
+          <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #34d399;">Automated Trigger</span>
+        </div>
+        <form method="POST" action="/platform-control/templates/save/">
+          {% csrf_token %}
+          <input type="hidden" name="template_key" value="welcome_email_template">
+          <div class="card-body">
+            <div class="form-group mb-0">
+              <label class="form-label" style="color: #cbd5e1;">Email Body Template</label>
+              <textarea
+                id="welcomeTextarea"
+                name="template_value"
+                rows="6"
+                class="form-control"
+                style="background: #1e293b; border-color: #334155; color: #f8fafc; font-family: var(--font-body); font-size: var(--text-sm);"
+              >{% if welcome_template %}{{ welcome_template }}{% else %}Welcome to ResumeScan AI, {{user_name}}!
+
+Your recruitment workspace for {{company_name}} is now ready. You have 200 free trial scans available this month.
+
+Get started by uploading your first batch of resumes at: {{dashboard_url}}
+
+Happy hiring!
+The ResumeScan AI Team{% endif %}</textarea>
+            </div>
+          </div>
+          <div class="card-footer d-flex justify-between align-center" style="background: #0d131f; border-top-color: #1e293b;">
+            <span class="text-xs text-muted">Sent to owner upon tenant creation.</span>
+            <div class="d-flex align-center gap-2">
+              <button type="button" class="btn btn-outline btn-sm preview-btn" data-target="welcomeTextarea" style="border-color: #334155; color: #fbbf24;">
+                Preview
+              </button>
+              <button type="submit" class="btn btn-primary btn-sm" style="background: #f59e0b; color: #0f172a; border: none; font-weight: 700;">
+                Save Template
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Template 3: Subscription Renewal Reminder -->
+      <div class="card mb-6" style="background: #0f172a; border-color: #1e293b;">
+        <div class="card-header" style="border-bottom-color: #1e293b;">
+          <div>
+            <h3 class="card-title" style="color: #f8fafc;">Renewal Reminder Email</h3>
+            <p class="text-xs text-muted mb-0 mt-1">Key: <code>renewal_reminder_template</code></p>
+          </div>
+          <span class="badge" style="background: rgba(14, 165, 233, 0.15); color: #38bdf8;">Billing Trigger</span>
+        </div>
+        <form method="POST" action="/platform-control/templates/save/">
+          {% csrf_token %}
+          <input type="hidden" name="template_key" value="renewal_reminder_template">
+          <div class="card-body">
+            <div class="form-group mb-0">
+              <label class="form-label" style="color: #cbd5e1;">Email Body Template</label>
+              <textarea
+                id="renewalTextarea"
+                name="template_value"
+                rows="6"
+                class="form-control"
+                style="background: #1e293b; border-color: #334155; color: #f8fafc; font-family: var(--font-body); font-size: var(--text-sm);"
+              >{% if renewal_template %}{{ renewal_template }}{% else %}Hi {{user_name}},
+
+This is a friendly reminder that your subscription plan for {{company_name}} will renew shortly.
+Your monthly scanning quota will reset automatically on your renewal date.
+
+Visit {{dashboard_url}} to review your usage or adjust your plan.
+
+Best regards,
+ResumeScan AI Billing Team{% endif %}</textarea>
+            </div>
+          </div>
+          <div class="card-footer d-flex justify-between align-center" style="background: #0d131f; border-top-color: #1e293b;">
+            <span class="text-xs text-muted">Dispatched automatically before monthly quota reset.</span>
+            <div class="d-flex align-center gap-2">
+              <button type="button" class="btn btn-outline btn-sm preview-btn" data-target="renewalTextarea" style="border-color: #334155; color: #fbbf24;">
+                Preview
+              </button>
+              <button type="submit" class="btn btn-primary btn-sm" style="background: #f59e0b; color: #0f172a; border: none; font-weight: 700;">
+                Save Template
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Right Column: Variables & Instructions Reference Panel -->
+    <div>
+      <div class="card" style="background: #0f172a; border-color: #1e293b;">
+        <div class="card-header" style="border-bottom-color: #1e293b;">
+          <h3 class="card-title" style="color: #f8fafc;">Template Variables Reference</h3>
+        </div>
+        <div class="card-body text-xs">
+          <p class="text-muted mb-4">
+            Use these dynamic tags inside template text. The mail engine interpolates them before SMTP dispatch.
+          </p>
+
+          <div class="mb-3">
+            <code style="color: #fbbf24; font-size: var(--text-xs); background: #1e293b; padding: 2px 6px; border-radius: 4px;">{% verbatim %}{{candidate_name}}{% endverbatim %}</code>
+            <p class="text-muted mb-0 mt-1">Full candidate name as extracted by AI.</p>
+          </div>
+
+          <div class="mb-3">
+            <code style="color: #fbbf24; font-size: var(--text-xs); background: #1e293b; padding: 2px 6px; border-radius: 4px;">{% verbatim %}{{company_name}}{% endverbatim %}</code>
+            <p class="text-muted mb-0 mt-1">Name of the recruiter company / tenant.</p>
+          </div>
+
+          <div class="mb-3">
+            <code style="color: #fbbf24; font-size: var(--text-xs); background: #1e293b; padding: 2px 6px; border-radius: 4px;">{% verbatim %}{{job_title}}{% endverbatim %}</code>
+            <p class="text-muted mb-0 mt-1">Batch name / job role title.</p>
+          </div>
+
+          <div class="mb-3">
+            <code style="color: #fbbf24; font-size: var(--text-xs); background: #1e293b; padding: 2px 6px; border-radius: 4px;">{% verbatim %}{{user_name}}{% endverbatim %}</code>
+            <p class="text-muted mb-0 mt-1">Recruiter or administrator's name.</p>
+          </div>
+
+          <div class="mb-0">
+            <code style="color: #fbbf24; font-size: var(--text-xs); background: #1e293b; padding: 2px 6px; border-radius: 4px;">{% verbatim %}{{dashboard_url}}{% endverbatim %}</code>
+            <p class="text-muted mb-0 mt-1">Direct link to tenant dashboard.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Template Preview with Sample Data -->
+<div class="modal" id="templatePreviewModal">
+  <div class="modal-backdrop"></div>
+  <div class="modal-dialog" style="background: #0f172a; border-color: #1e293b; max-width: 600px;">
+    <div class="modal-header" style="border-bottom-color: #1e293b;">
+      <div>
+        <h3 class="modal-title" style="color: #f8fafc;">Live Email Preview</h3>
+        <p class="text-xs text-muted mb-0 mt-1">Rendered with realistic sample candidate &amp; company variables</p>
+      </div>
+      <button type="button" class="modal-close" data-modal-close>&times;</button>
+    </div>
+    <div class="modal-body">
+      <div style="background: #111827; border: 1px solid #1e293b; border-radius: var(--radius-md); padding: var(--space-4); margin-bottom: var(--space-4);">
+        <div class="d-flex flex-column gap-1 text-xs" style="color: #94a3b8;">
+          <div><strong style="color: #cbd5e1;">From:</strong> ResumeScan AI &lt;notifications@resumescan.example.com&gt;</div>
+          <div><strong style="color: #cbd5e1;">To:</strong> Alex Morgan &lt;alex.morgan@example.com&gt;</div>
+          <div><strong style="color: #cbd5e1;">Subject:</strong> Update regarding your application at Nexus Talent Solutions</div>
+        </div>
+      </div>
+
+      <div style="background: #1e293b; border: 1px solid #334155; border-radius: var(--radius-md); padding: var(--space-5);">
+        <div id="previewContent" style="white-space: pre-wrap; color: #f8fafc; font-family: var(--font-body); font-size: var(--text-sm); line-height: 1.6;"></div>
+      </div>
+    </div>
+    <div class="modal-footer" style="background: #0d131f; border-top-color: #1e293b;">
+      <button type="button" class="btn btn-primary btn-sm" data-modal-close style="background: #f59e0b; color: #0f172a; border: none; font-weight: 700;">
+        Close Preview
+      </button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.querySelectorAll('.preview-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.getAttribute('data-target');
+      const textarea = document.getElementById(targetId);
+      if (!textarea) return;
+
+      let text = textarea.value;
+      // Interpolate with sample data
+      text = text.replace(/\{\{candidate_name\}\}/g, 'Alex Morgan');
+      text = text.replace(/\{\{company_name\}\}/g, 'Nexus Talent Solutions');
+      text = text.replace(/\{\{job_title\}\}/g, 'Senior Python Engineer');
+      text = text.replace(/\{\{user_name\}\}/g, 'Sarah Jenkins');
+      text = text.replace(/\{\{dashboard_url\}\}/g, 'https://app.resumescan.ai/dashboard/');
+
+      document.getElementById('previewContent').textContent = text;
+      window.openModal('templatePreviewModal');
+    });
+  });
+</script>
+{% endblock %}
