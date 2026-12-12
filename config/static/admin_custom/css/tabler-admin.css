@@ -1,0 +1,62 @@
+/* Tabler-inspired Django Admin theme - Full Redesign v2 */
+:root {
+    --tblr-primary: #206bc4;
+    --tblr-bg: #f4f6fa;
+    --tblr-card-bg: #ffffff;
+    --tblr-border-color: #e6e8ea;
+    --tblr-text-main: #36414c;
+    --tblr-text-muted: #656d77;
+}
+
+body { background-color: var(--tblr-bg) !important; color: var(--tblr-text-main) !important; font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, sans-serif !important; }
+
+/* Dashboard - Grid of Modules */
+.dashboard #content-main {
+    display: grid !important;
+    grid-template-columns: 1fr 300px !important;
+    gap: 1.5rem !important;
+}
+
+#content-main .module {
+    background: var(--tblr-card-bg) !important;
+    border: 1px solid var(--tblr-border-color) !important;
+    border-radius: 6px !important;
+    box-shadow: 0 1px 3px rgba(0,0,0,.05) !important;
+    margin-bottom: 0 !important;
+}
+
+/* Force Tables into Row-based Layout */
+.module table {
+    width: 100% !important;
+    display: table !important;
+    border-collapse: collapse !important;
+    margin-top: 10px !important;
+}
+
+.module table tr {
+    display: table-row !important;
+    border-bottom: 1px solid var(--tblr-border-color) !important;
+}
+
+.module table td, .module table th {
+    display: table-cell !important;
+    padding: 12px 16px !important;
+    vertical-align: middle !important;
+}
+
+/* Ensure the app rows look consistent */
+.module table tr td:first-child {
+    font-weight: 500 !important;
+    color: var(--tblr-text-main) !important;
+}
+
+.module table tr td:last-child {
+    text-align: right !important;
+}
+
+/* Table styling for objects */
+#result_list { width: 100% !important; background: var(--tblr-card-bg) !important; border: 1px solid var(--tblr-border-color) !important; border-radius: 6px !important; border-collapse: collapse !important; }
+#result_list thead th { background: #f8fafc !important; padding: 12px !important; border-bottom: 2px solid var(--tblr-border-color) !important; text-align: left !important; }
+#result_list tbody td { padding: 12px !important; border-bottom: 1px solid var(--tblr-border-color) !important; }
+#result_list tbody tr:hover { background: #f8fafc !important; }
+
